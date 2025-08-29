@@ -51,6 +51,28 @@ defmodule RedixPoolTest do
     "2" = RedixPool.command!(@pool_name, ["GET", "Q"], [])
   end
 
+  test "command without options" do
+    {:ok, _} =
+      RedixPool.command(
+        @pool_name,
+        ["SET", "Q", "QQ"]
+      )
+
+    {:ok, "QQ"} = RedixPool.command(@pool_name, ["GET", "Q"])
+
+    "OK" =
+      RedixPool.command!(
+        @pool_name,
+        ["SET", "Q", "QQQ"]
+      )
+
+    "QQQ" = RedixPool.command!(@pool_name, ["GET", "Q"])
+    :ok = RedixPool.noreply_command(@pool_name, ["SET", "Q", "1"])
+    "1" = RedixPool.command!(@pool_name, ["GET", "Q"])
+    :ok = RedixPool.noreply_command!(@pool_name, ["SET", "Q", "2"])
+    "2" = RedixPool.command!(@pool_name, ["GET", "Q"])
+  end
+
   test "pipeline" do
     {:ok, ["OK", "1"]} =
       RedixPool.pipeline(@pool_name, [["SET", "W", "1"], ["GET", "W"]], [])
@@ -61,6 +83,18 @@ defmodule RedixPoolTest do
     "2" = RedixPool.command!(@pool_name, ["GET", "W"], [])
     :ok = RedixPool.noreply_pipeline!(@pool_name, [["SET", "W", "3"]], [])
     "3" = RedixPool.command!(@pool_name, ["GET", "W"], [])
+  end
+
+  test "pipeline without options" do
+    {:ok, ["OK", "1"]} =
+      RedixPool.pipeline(@pool_name, [["SET", "W", "1"], ["GET", "W"]])
+
+    ["OK", "1"] = RedixPool.pipeline!(@pool_name, [["SET", "W", "1"], ["GET", "W"]])
+
+    :ok = RedixPool.noreply_pipeline(@pool_name, [["SET", "W", "2"]])
+    "2" = RedixPool.command!(@pool_name, ["GET", "W"])
+    :ok = RedixPool.noreply_pipeline!(@pool_name, [["SET", "W", "3"]])
+    "3" = RedixPool.command!(@pool_name, ["GET", "W"])
   end
 
   test "transaction" do
@@ -76,6 +110,20 @@ defmodule RedixPoolTest do
         @pool_name,
         [["SET", "E", "2"], ["GET", "E"]],
         []
+      )
+  end
+
+  test "transaction without options" do
+    {:ok, ["OK", "1"]} =
+      RedixPool.transaction_pipeline(
+        @pool_name,
+        [["SET", "E", "1"], ["GET", "E"]]
+      )
+
+    ["OK", "2"] =
+      RedixPool.transaction_pipeline!(
+        @pool_name,
+        [["SET", "E", "2"], ["GET", "E"]]
       )
   end
 

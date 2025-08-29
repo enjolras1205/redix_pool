@@ -46,15 +46,25 @@ defmodule RedixPool do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
+  delegate_to_redix(pipeline(pool_name, commands))
   delegate_to_redix(pipeline(pool_name, commands, opts))
+  delegate_to_redix(pipeline!(pool_name, commands))
   delegate_to_redix(pipeline!(pool_name, commands, opts))
+  delegate_to_redix(noreply_pipeline(pool_name, commands))
   delegate_to_redix(noreply_pipeline(pool_name, commands, opts))
+  delegate_to_redix(noreply_pipeline!(pool_name, commands))
   delegate_to_redix(noreply_pipeline!(pool_name, commands, opts))
+  delegate_to_redix(command(pool_name, command))
   delegate_to_redix(command(pool_name, command, opts))
+  delegate_to_redix(command!(pool_name, command))
   delegate_to_redix(command!(pool_name, command, opts))
+  delegate_to_redix(noreply_command(pool_name, command))
   delegate_to_redix(noreply_command(pool_name, command, opts))
+  delegate_to_redix(noreply_command!(pool_name, command))
   delegate_to_redix(noreply_command!(pool_name, command, opts))
+  delegate_to_redix(transaction_pipeline(pool_name, commands))
   delegate_to_redix(transaction_pipeline(pool_name, commands, opts))
+  delegate_to_redix(transaction_pipeline!(pool_name, commands))
   delegate_to_redix(transaction_pipeline!(pool_name, commands, opts))
 
   @doc """

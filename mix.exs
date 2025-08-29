@@ -27,7 +27,7 @@ defmodule RedixPool.MixProject do
         source_url: @github_url,
         extras: [
           "README.md",
-          "LICENSE": [title: "License"]
+          LICENSE: [title: "License"]
         ]
       ],
       deps: deps()
